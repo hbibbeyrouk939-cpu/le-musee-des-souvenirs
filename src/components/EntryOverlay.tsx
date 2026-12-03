@@ -8,9 +8,9 @@ const COPY = {
     lead: "Revenu de 2046 alors que vos souvenirs du futur commencent déjà à s'effacer, explorez 12 réussites documentées de l'Humanité réparties dans 4 ailes thématiques et stabilisez les 6 mémoires de 2046.",
     tourBtn: 'Visite Guidée Express (60s)',
     freeBtn: 'Exploration Libre (3D)',
-    ecoBtn: 'Mode Sobre 2D / Accessibilité',
-    mobileEnterBtn: 'Entrer dans la Galerie 2D HD',
-    mobileNote: 'Sur mobile, le musée s’ouvre directement en Galerie 2D Haute Définition pour une fluidité optimale. La Rotonde 3D WebGL est réservée aux ordinateurs.',
+    freeBtn2D: 'Exploration Libre (Rotonde 2D)',
+    ecoBtn: 'Rotonde 2D Fluide / Accessibilité',
+    mobileNote: 'Même Rotonde, mêmes 4 ailes et même visite guidée en 2D vectorielle fluide à 60 FPS sur mobile.',
     langBtn: 'العربية',
   },
   ar: {
@@ -19,9 +19,9 @@ const COPY = {
     lead: 'بعد عودتك من عام 2046 وقبل أن تتلاشى ذكريات المستقبل، استكشف 12 إنجازاً موثقاً للبشرية موزعة على 4 أجنحة موضوعاتية وثبّت ذكريات 2046 الست.',
     tourBtn: 'جولة سينمائية سريعة (60 ثانية)',
     freeBtn: 'استكشاف حر (3D)',
-    ecoBtn: 'المعرض البصري 2D / الوصول',
-    mobileEnterBtn: 'ادخل المعرض البصري 2D HD',
-    mobileNote: 'على الهاتف، يفتح المتحف مباشرة في نسخة 2D فائقة الدقة لضمان السلاسة، بينما تتوفر تجربة القبة 3D على الحاسوب.',
+    freeBtn2D: 'استكشاف حر (القبة 2D)',
+    ecoBtn: 'القبة 2D السلسة / الوصول',
+    mobileNote: 'نفس القبة والأجنحة الأربعة ونفس الجولة السينمائية برسوم 2D مبسطة وسلسة (60 FPS) على الهاتف.',
     langBtn: 'Français',
   },
 } as const;
@@ -87,15 +87,24 @@ export function EntryOverlay() {
                 ref={firstBtnRef}
                 type="button"
                 className="btn btn-primary"
-                onClick={() => enterMuseum({ force2D: true, enableAudio: true })}
+                onClick={() => enterMuseum({ force2D: true, startTour: true, enableAudio: true })}
               >
-                {t.mobileEnterBtn}
+                {t.tourBtn}
               </button>
+              <button
+                type="button"
+                className="btn"
+                onClick={() => enterMuseum({ force2D: true, startTour: false, enableAudio: true })}
+              >
+                {t.freeBtn2D}
+              </button>
+            </div>
+            <div className="entry-footer-row">
               <button type="button" className="btn" onClick={toggleLang}>
                 {t.langBtn}
               </button>
             </div>
-            <p style={{ fontSize: '0.82rem', color: 'var(--text-muted)', margin: '0 auto', maxWidth: '48ch' }}>
+            <p style={{ fontSize: '0.82rem', color: 'var(--text-muted)', margin: '0.85rem auto 0', maxWidth: '48ch' }}>
               {t.mobileNote}
             </p>
           </>

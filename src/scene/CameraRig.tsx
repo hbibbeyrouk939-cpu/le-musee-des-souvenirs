@@ -9,23 +9,23 @@ const WING_VIEWS: Record<
   WingId | 'rotunda',
   { pos: [number, number, number]; target: [number, number, number] }
 > = {
-  rotunda: { pos: [0, 3.8, 12.5], target: [0, 2.8, 0] },
-  'vie-sante': { pos: [0, 3.2, -5.5], target: [0, 2.0, -14.5] },
-  'terre-climat': { pos: [5.5, 3.2, 0], target: [15.0, 2.0, 0] },
-  'espace-energie': { pos: [0, 3.4, 6.2], target: [0, 2.2, 16.5] },
-  'communs-ia': { pos: [-5.5, 3.2, 0], target: [-15.0, 2.0, 0] },
+  rotunda: { pos: [0, 4.4, 15.8], target: [0, 3.6, 0] },
+  'vie-sante': { pos: [0, 3.6, -4.8], target: [0, 2.3, -15.5] },
+  'terre-climat': { pos: [4.8, 3.6, 0], target: [15.8, 2.3, 0] },
+  'espace-energie': { pos: [0, 3.8, 5.4], target: [0, 2.4, 16.8] },
+  'communs-ia': { pos: [-4.8, 3.6, 0], target: [-15.8, 2.3, 0] },
 };
 
 /**
  * Computes an adaptive framing multiplier from camera FOV and viewport aspect
- * so tall or wide artifacts never clip on narrow portrait mobile screens.
+ * so tall or wide artifacts never clip on narrow screens.
  */
 function computeAspectDistanceScale(camera: THREE.Camera, aspect: number): number {
   const fovRad =
     camera instanceof THREE.PerspectiveCamera
       ? THREE.MathUtils.degToRad(camera.fov)
-      : THREE.MathUtils.degToRad(50);
-  const vFovScale = Math.tan(Math.PI / 6) / Math.tan(fovRad / 2);
+      : THREE.MathUtils.degToRad(58);
+  const vFovScale = Math.tan(Math.PI / 5.4) / Math.tan(fovRad / 2);
   const portraitBoost = aspect < 1 ? Math.min(1.65, 1 / Math.max(aspect, 0.52)) : 1.0;
   return vFovScale * portraitBoost;
 }
@@ -116,10 +116,10 @@ export function CameraRig() {
     const scale = computeAspectDistanceScale(camera, aspect);
     const [ex, ey, ez] = exhibit.spatial.position;
     const [ox, oy, oz] = exhibit.spatial.cameraOffset;
-    const targetY = exhibit.id === 'jwst-telescope' ? ey : ey + 2.05;
+    const targetY = exhibit.id === 'jwst-telescope' ? ey : ey + 2.25;
 
     const px = ex + ox * scale;
-    const py = Math.max(1.8, ey + oy);
+    const py = Math.max(2.0, ey + oy);
     const pz = ez + oz * scale;
 
     if (reducedMotion) {
@@ -157,14 +157,14 @@ export function CameraRig() {
     const lookDir = currentTarget.sub(currentPos);
     lookDir.y = 0;
     if (lookDir.lengthSq() < 0.01) lookDir.set(0, 0, -1);
-    lookDir.normalize().multiplyScalar(5.0);
+    lookDir.normalize().multiplyScalar(5.5);
 
     controls.setLookAt(
       tx,
-      2.35,
+      2.45,
       tz,
       tx + lookDir.x,
-      2.15,
+      2.25,
       tz + lookDir.z,
       !reducedMotion
     );
@@ -191,14 +191,14 @@ export function CameraRig() {
       ref={controlsRef}
       makeDefault
       enabled={!tourActive}
-      smoothTime={0.65}
-      draggingSmoothTime={0.2}
+      smoothTime={0.62}
+      draggingSmoothTime={0.18}
       maxPolarAngle={Math.PI * 0.49}
-      minPolarAngle={0.28}
+      minPolarAngle={0.18}
       minDistance={2.2}
-      maxDistance={26}
-      dollySpeed={0.6}
-      truckSpeed={0.8}
+      maxDistance={36}
+      dollySpeed={0.65}
+      truckSpeed={0.85}
     />
   );
 }

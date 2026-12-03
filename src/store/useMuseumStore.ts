@@ -114,7 +114,6 @@ export const useMuseumStore = create<MuseumState>((set, get) => ({
     set((s) => ({
       isMobileDevice,
       mode: isMobileDevice ? '2d' : s.mode,
-      tourActive: isMobileDevice ? false : s.tourActive,
     })),
 
   setMode: (mode) => {
@@ -123,8 +122,8 @@ export const useMuseumStore = create<MuseumState>((set, get) => ({
     const msg =
       mode === '2d'
         ? lang === 'fr'
-          ? 'Mode Sobre 2D et Accessibilité activé. WebGL arrêté.'
-          : 'تم تفعيل الوضع الاقتصادي ثنائي الأبعاد وسهولة الوصول وإيقاف WebGL.'
+          ? 'Mode Rotonde 2D Fluide activé. WebGL arrêté.'
+          : 'تم تفعيل وضع القبة ثنائية الأبعاد السلس وإيقاف WebGL.'
         : lang === 'fr'
           ? 'Mode Musée 3D activé.'
           : 'تم تفعيل وضع المتحف ثلاثي الأبعاد.';
@@ -158,7 +157,7 @@ export const useMuseumStore = create<MuseumState>((set, get) => ({
     set({
       entered: true,
       mode: nextMode,
-      tourActive: !locked2D && startTour,
+      tourActive: startTour,
       audioEnabled: enableAudio,
       liveAnnouncement:
         get().lang === 'fr'

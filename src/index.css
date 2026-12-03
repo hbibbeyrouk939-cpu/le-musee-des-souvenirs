@@ -804,3 +804,651 @@ body,
   padding: 1.25rem 1.5rem 1.5rem;
   overflow-y: auto;
 }
+
+
+/* ============================================================================
+   V3 CINEMATIC 2D SHOWCASE, LIVING CARDS & ANIMATED AUDIO EQUALIZER
+   ============================================================================ */
+.museum-2d-cinema {
+  position: relative;
+  isolation: isolate;
+}
+
+.cinema-ambient-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(65% 45% at 50% 18%, color-mix(in srgb, var(--cinema-accent, #e0bc75) 18%, transparent), transparent 72%),
+    radial-gradient(45% 40% at 85% 75%, rgba(103, 232, 237, 0.1), transparent 70%),
+    radial-gradient(40% 35% at 15% 80%, rgba(180, 139, 255, 0.08), transparent 70%);
+  transition: background 0.8s ease;
+}
+
+.cinema-stage {
+  position: relative;
+  margin: 1.25rem 0 2rem;
+  border-radius: 1.35rem;
+  overflow: hidden;
+  background: rgba(12, 18, 30, 0.88);
+  border: 1px solid color-mix(in srgb, var(--cinema-accent, #e0bc75) 45%, rgba(255, 255, 255, 0.14));
+  box-shadow:
+    0 24px 64px rgba(0, 0, 0, 0.62),
+    0 0 42px color-mix(in srgb, var(--cinema-accent, #e0bc75) 18%, transparent);
+}
+
+.cinema-stage-visual {
+  position: relative;
+  min-height: clamp(390px, 56vh, 540px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+}
+
+.cinema-stage-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform-origin: center center;
+  animation: cinemaKenBurns 18s ease-in-out infinite alternate;
+  transition: filter 0.6s ease, opacity 0.6s ease;
+}
+
+@keyframes cinemaKenBurns {
+  0% {
+    transform: scale(1.02) translate3d(0, 0, 0);
+  }
+  100% {
+    transform: scale(1.11) translate3d(-1.5%, -1.2%, 0);
+  }
+}
+
+.cinema-stage-scrim {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(8, 11, 18, 0.56) 0%, rgba(8, 11, 18, 0.12) 34%, rgba(8, 11, 18, 0.88) 78%, rgba(8, 11, 18, 0.98) 100%);
+  pointer-events: none;
+}
+
+.cinema-stage-top-row {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 1rem 1.15rem;
+}
+
+.cinema-counter {
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--text-ivory);
+  background: rgba(8, 11, 18, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+  backdrop-filter: blur(8px);
+}
+
+.cinema-nav-btn {
+  position: absolute;
+  top: 44%;
+  z-index: 3;
+  transform: translateY(-50%);
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(8, 11, 18, 0.68);
+  color: var(--text-ivory);
+  font-size: 1.5rem;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.cinema-nav-btn:hover {
+  background: rgba(224, 188, 117, 0.25);
+  border-color: var(--accent-brass);
+  transform: translateY(-50%) scale(1.08);
+}
+
+.cinema-nav-prev {
+  inset-inline-start: 0.85rem;
+}
+
+.cinema-nav-next {
+  inset-inline-end: 0.85rem;
+}
+
+.cinema-stage-caption {
+  position: relative;
+  z-index: 2;
+  padding: 1.25rem 1.35rem 1.35rem;
+  max-width: 78ch;
+}
+
+.cinema-stage-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 3.6vw, 2.35rem);
+  line-height: 1.15;
+  margin: 0 0 0.45rem;
+  color: var(--text-ivory);
+  text-shadow: 0 4px 18px rgba(0, 0, 0, 0.7);
+}
+
+.cinema-stage-metric {
+  margin: 0 0 0.55rem;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--cinema-accent, var(--accent-brass));
+}
+
+.cinema-stage-summary {
+  margin: 0 0 1rem;
+  font-size: 0.92rem;
+  color: #dfe6f2;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.cinema-stage-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+/* Interactive Filmstrip Reel */
+.cinema-reel {
+  display: flex;
+  gap: 0.55rem;
+  padding: 0.75rem 0.95rem;
+  overflow-x: auto;
+  background: rgba(7, 10, 17, 0.92);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  scrollbar-width: thin;
+}
+
+.cinema-reel-item {
+  position: relative;
+  flex: 0 0 96px;
+  height: 58px;
+  padding: 0;
+  border-radius: 0.6rem;
+  overflow: hidden;
+  border: 2px solid transparent;
+  background: #0d1320;
+  cursor: pointer;
+  opacity: 0.62;
+  transition: opacity 0.22s ease, transform 0.22s ease, border-color 0.22s ease;
+}
+
+.cinema-reel-item:hover {
+  opacity: 0.92;
+  transform: translateY(-2px);
+}
+
+.cinema-reel-item.is-active {
+  opacity: 1;
+  border-color: var(--cinema-accent, var(--accent-brass));
+  box-shadow: 0 0 14px color-mix(in srgb, var(--cinema-accent, #e0bc75) 50%, transparent);
+}
+
+.cinema-reel-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.cinema-reel-item span {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  font-size: 0.64rem;
+  font-weight: 600;
+  color: #fff;
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.85));
+  padding: 0.2rem 0.25rem 0.14rem;
+  text-align: center;
+}
+
+/* Living Editorial Gallery Cards */
+.exhibit-card-living {
+  position: relative;
+  border-top: 2px solid color-mix(in srgb, var(--card-accent, #e0bc75) 65%, transparent);
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease, border-color 0.3s ease;
+}
+
+.exhibit-card-living:hover {
+  transform: translateY(-5px);
+  box-shadow:
+    0 20px 44px rgba(0, 0, 0, 0.52),
+    0 0 26px color-mix(in srgb, var(--card-accent, #e0bc75) 22%, transparent);
+}
+
+.exhibit-card-living .card-media-box {
+  position: relative;
+  overflow: hidden;
+}
+
+.exhibit-card-living .card-media-img {
+  transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1), filter 0.5s ease;
+}
+
+.exhibit-card-living:hover .card-media-img {
+  transform: scale(1.08);
+}
+
+.card-media-sheen {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 25%,
+    rgba(255, 255, 255, 0.16) 48%,
+    transparent 70%
+  );
+  transform: translateX(-110%);
+  transition: transform 0.85s ease;
+  pointer-events: none;
+}
+
+.exhibit-card-living:hover .card-media-sheen {
+  transform: translateX(110%);
+}
+
+/* Live Audio Waveform Equalizer Bars */
+.audio-eq {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 14px;
+  width: 16px;
+}
+
+.audio-eq i {
+  display: block;
+  width: 2.5px;
+  height: 5px;
+  border-radius: 2px;
+  background: currentColor;
+  transition: height 0.2s ease;
+}
+
+.audio-eq i:nth-child(2) {
+  height: 10px;
+}
+
+.audio-eq i:nth-child(3) {
+  height: 7px;
+}
+
+.audio-eq i:nth-child(4) {
+  height: 12px;
+}
+
+.audio-eq.is-playing i {
+  animation: eqPulse 0.75s ease-in-out infinite alternate;
+}
+
+.audio-eq.is-playing i:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.audio-eq.is-playing i:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+.audio-eq.is-playing i:nth-child(4) {
+  animation-delay: 0.45s;
+}
+
+@keyframes eqPulse {
+  0% {
+    height: 3px;
+  }
+  100% {
+    height: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cinema-stage-img,
+  .audio-eq.is-playing i {
+    animation: none;
+  }
+  .exhibit-card-living:hover {
+    transform: none;
+  }
+}
+
+
+/* ============================================================================
+   V4 INTERACTIVE SPATIAL 2D ROTUNDA (1-TO-1 MOBILE MIRROR OF 3D DESKTOP)
+   ============================================================================ */
+.spatial-2d-shell {
+  position: relative;
+  width: 100%;
+  height: calc(100vh - 66px);
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 50% 42%, rgba(28, 48, 86, 0.92), rgba(7, 11, 22, 0.99));
+  transition: background 1.2s ease;
+  touch-action: none;
+  user-select: none;
+}
+
+.spatial-2d-shell.is-dawn {
+  background:
+    radial-gradient(circle at 50% 42%, rgba(74, 118, 168, 0.92), rgba(20, 34, 62, 0.98));
+}
+
+.spatial-2d-top-tools {
+  position: absolute;
+  top: 0.75rem;
+  inset-inline-end: 0.85rem;
+  z-index: 25;
+  display: flex;
+  gap: 0.45rem;
+}
+
+.spatial-2d-tour-banner {
+  position: absolute;
+  top: 0.75rem;
+  inset-inline-start: 0.85rem;
+  z-index: 25;
+  max-width: min(520px, calc(100vw - 170px));
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.5rem 0.9rem;
+  border-radius: 999px;
+  background: rgba(8, 12, 22, 0.86);
+  border: 1px solid var(--border-strong);
+  color: var(--text-ivory);
+  font-size: 0.8rem;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+}
+
+.spatial-2d-hint {
+  position: absolute;
+  top: 3.45rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 20;
+  padding: 0.35rem 0.85rem;
+  border-radius: 999px;
+  background: rgba(8, 12, 22, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: var(--text-secondary);
+  font-size: 0.74rem;
+  white-space: nowrap;
+  max-width: 92vw;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}
+
+.spatial-2d-viewport {
+  position: absolute;
+  inset: 0;
+  cursor: grab;
+  overflow: hidden;
+}
+
+.spatial-2d-viewport.is-dragging {
+  cursor: grabbing;
+}
+
+.spatial-2d-world {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+  transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.spatial-2d-world.no-transition {
+  transition: none;
+}
+
+.spatial-2d-svg {
+  display: block;
+  pointer-events: none;
+}
+
+.wing-floor-label {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.85);
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+/* Central Interactive Chronoscope Astrolabe 2D */
+.chronoscope-2d-btn {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  border: none;
+  background: radial-gradient(circle, rgba(24, 34, 56, 0.92), rgba(10, 15, 28, 0.95));
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 4;
+  box-shadow: 0 0 32px rgba(103, 232, 237, 0.25);
+}
+
+.chrono-ring {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0.28;
+  transition: opacity 0.35s ease;
+}
+
+.chrono-ring.is-lit {
+  opacity: 1;
+}
+
+.chrono-ring-brass {
+  inset: 4px;
+  border: 2.5px dashed #e0bc75;
+  animation: spinSlow 24s linear infinite;
+}
+
+.chrono-ring-cyan {
+  inset: 15px;
+  border: 2px solid #67e8ed;
+  box-shadow: 0 0 14px rgba(103, 232, 237, 0.55);
+  animation: spinSlowReverse 16s linear infinite;
+}
+
+.chrono-era-pill {
+  position: relative;
+  z-index: 2;
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: var(--text-ivory);
+  background: rgba(8, 12, 22, 0.85);
+  padding: 0.2rem 0.45rem;
+  border-radius: 999px;
+  border: 1px solid rgba(224, 188, 117, 0.5);
+  white-space: nowrap;
+}
+
+/* Spatial Exhibit Pedestal Nodes (Floating Portal + Vector Sculpture) */
+.exhibit-node-2d {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  z-index: 6;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  transition: transform 0.28s ease, opacity 0.35s ease;
+}
+
+.exhibit-node-2d.is-jwst-center {
+  transform: translate(-50%, -95%);
+  z-index: 8;
+}
+
+.exhibit-node-2d.is-dimmed {
+  opacity: 0.28;
+}
+
+.exhibit-node-2d:hover,
+.exhibit-node-2d.is-selected {
+  z-index: 12;
+  transform: translate(-50%, -50%) scale(1.12);
+}
+
+.exhibit-node-2d.is-jwst-center:hover,
+.exhibit-node-2d.is-jwst-center.is-selected {
+  transform: translate(-50%, -95%) scale(1.12);
+}
+
+.node-portal-frame {
+  position: relative;
+  width: 96px;
+  height: 54px;
+  border-radius: 12px 12px 6px 6px;
+  overflow: hidden;
+  border: 1.5px solid var(--node-accent, #e0bc75);
+  box-shadow:
+    0 6px 22px rgba(0, 0, 0, 0.65),
+    0 0 18px color-mix(in srgb, var(--node-accent, #e0bc75) 45%, transparent);
+  background: #0d1424;
+  transform: perspective(260px) rotateX(8deg);
+}
+
+.node-portal-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.exhibit-node-2d.is-fading .node-portal-frame img {
+  filter: saturate(0.35) brightness(0.75) contrast(1.1);
+  opacity: 0.78;
+}
+
+.node-portal-aura {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.22), transparent 55%);
+  pointer-events: none;
+}
+
+.node-sculpture-pedestal {
+  width: 52px;
+  height: 52px;
+  margin-top: -14px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 35%, rgba(28, 40, 66, 0.95), rgba(10, 15, 28, 0.98));
+  border: 2px solid var(--node-accent, #e0bc75);
+  box-shadow:
+    0 6px 18px rgba(0, 0, 0, 0.7),
+    0 0 16px color-mix(in srgb, var(--node-accent, #e0bc75) 55%, transparent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  z-index: 2;
+}
+
+.sculpt-svg {
+  width: 38px;
+  height: 38px;
+  display: block;
+}
+
+.sculpt-svg.is-spin-slow {
+  animation: spinSlow 18s linear infinite;
+}
+
+.sculpt-svg.is-float {
+  animation: floatBob 3.8s ease-in-out infinite;
+}
+
+.node-label-pill {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 8px;
+  background: rgba(8, 12, 22, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: var(--text-ivory);
+  font-size: 0.64rem;
+  line-height: 1.25;
+  max-width: 122px;
+  text-align: center;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55);
+}
+
+.node-label-pill strong {
+  color: var(--node-accent, var(--accent-brass));
+  font-size: 0.62rem;
+}
+
+.node-label-pill span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 108px;
+}
+
+@keyframes spinSlow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes spinSlowReverse {
+  from { transform: rotate(360deg); }
+  to { transform: rotate(0deg); }
+}
+
+@keyframes floatBob {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-3px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chrono-ring-brass,
+  .chrono-ring-cyan,
+  .sculpt-svg.is-spin-slow,
+  .sculpt-svg.is-float {
+    animation: none;
+  }
+}

@@ -1,4 +1,5 @@
-import { spatialAudio } from '../audio/SpatialAudioEngine';
+import { useEffect, useState } from 'react';
+import { spatialAudio, SpeechState } from '../audio/SpatialAudioEngine';
 import { EXHIBITS, TOTAL_FUTURE_MEMORIES } from '../data/exhibits';
 import { useMuseumStore } from '../store/useMuseumStore';
 
@@ -14,7 +15,8 @@ const COPY = {
     fixedState: 'Mémoire fixée (100 %)',
     archiveState: 'Archive 2006–2026',
     counterPrefix: 'Mémoire 2046',
-    listen: 'Écouter la fiche (Web Speech)',
+    listen: 'Écouter le guide audio',
+    stopAudio: 'Arrêter l’audio',
   },
   ar: {
     stabilize: 'تثبيت هذه الذكرى',
@@ -27,12 +29,18 @@ const COPY = {
     fixedState: 'ذكرى مثبّتة (100%)',
     archiveState: 'أرشيف 2006–2026',
     counterPrefix: 'ذاكرة 2046',
-    listen: 'استمع للبطاقة (قراءة صوتية)',
+    listen: 'استمع للدليل الصوتي',
+    stopAudio: 'إيقاف الصوت',
   },
 } as const;
 
 export function ExhibitDrawer() {
   const { lang, activeExhibitId, setActiveExhibit, restoredIds, restoreMemory } = useMuseumStore();
+  const [speech, setSpeech] = useState<SpeechState>(() => spatialAudio.getSpeechState());
+
+  useEffect(() => {
+    return spatialAudio.subscribeSpeech(setSpeech);
+  }, []);
 
   if (!activeExhibitId) return null;
   const exhibit = EXHIBITS.find((e) => e.id === activeExhibitId);
@@ -41,6 +49,7 @@ export function ExhibitDrawer() {
   const t = COPY[lang];
   const isFuture = exhibit.era === 'future';
   const isRestored = restoredIds.includes(exhibit.id);
+  const isSpeakingThis = speech.playing && speech.exhibitId === exhibit.id;
   const stabilityPct = !isFuture || isRestored ? 100 : 38;
 
   return (
@@ -71,7 +80,14 @@ export function ExhibitDrawer() {
       </div>
 
       <div className="drawer-body-inner">
-        <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '1.42rem', margin: '0.2rem 0 0.4rem', lineHeight: 1.2 }}>
+        <h2
+          style={{
+            fontFamily: 'var(--font-display)',
+            fontSize: '1.42rem',
+            margin: '0.2rem 0 0.4rem',
+            lineHeight: 1.2,
+          }}
+        >
           {exhibit.title[lang]}
         </h2>
 
@@ -121,11 +137,32 @@ export function ExhibitDrawer() {
           </div>
         )}
 
+        <button
+          type="button"
+          className={`btn ${isSpeakingThis ? 'btn-eco-active' : 'btn-primary'}`}
+          style={{ width: '100%', marginTop: '0.5rem' }}
+          onClick={() =>
+            spatialAudio.playExhibitNarration(
+              exhibit.id,
+              lang,
+              `${exhibit.title[lang]}. ${exhibit.summary[lang]}`
+            )
+          }
+        >
+          <span className={`audio-eq ${isSpeakingThis ? 'is-playing' : ''}`} aria-hidden="true">
+            <i />
+            <i />
+            <i />
+            <i />
+          </span>
+          <span>{isSpeakingThis ? t.stopAudio : t.listen}</span>
+        </button>
+
         {isFuture && (
           <button
             type="button"
-            className={`btn ${isRestored ? 'btn-eco-active' : 'btn-primary'}`}
-            style={{ width: '100%' }}
+            className={`btn ${isRestored ? 'btn-eco-active' : ''}`}
+            style={{ width: '100%', marginTop: '0.5rem' }}
             onClick={() => {
               restoreMemory(exhibit.id);
               spatialAudio.playRestoreChime();
@@ -135,17 +172,6 @@ export function ExhibitDrawer() {
             {isRestored ? t.stabilized : t.stabilize}
           </button>
         )}
-
-        <button
-          type="button"
-          className="btn"
-          style={{ width: '100%', marginTop: '0.5rem' }}
-          onClick={() =>
-            spatialAudio.speakText(`${exhibit.title[lang]}. ${exhibit.summary[lang]}`, lang)
-          }
-        >
-          {t.listen}
-        </button>
 
         <p className="license-meta" style={{ fontSize: '0.74rem', marginTop: '0.7rem' }}>
           <strong>{t.license} : </strong>
