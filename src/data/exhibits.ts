@@ -36,6 +36,7 @@ export interface ExhibitLicense {
 export interface Exhibit {
   id: string;
   order: number;
+  imagePath: string;
   yearLabel: string;
   era: EraType;
   wing: WingId;
@@ -145,6 +146,7 @@ export const EXHIBITS: Exhibit[] = [
   /* ===================== 6 PAST EXHIBITS (2006–2026) ===================== */
   {
     id: 'crispr-casgevy',
+    imagePath: '/images/exhibits/crispr-casgevy.webp',
     order: 1,
     yearLabel: '2012–2024',
     era: 'past',
@@ -204,6 +206,7 @@ export const EXHIBITS: Exhibit[] = [
   },
   {
     id: 'open-food-facts',
+    imagePath: '/images/exhibits/open-food-facts.webp',
     order: 2,
     yearLabel: '2012–2026',
     era: 'past',
@@ -256,6 +259,7 @@ export const EXHIBITS: Exhibit[] = [
   },
   {
     id: 'petase-carbios',
+    imagePath: '/images/exhibits/petase-carbios.webp',
     order: 3,
     yearLabel: '2016–2026',
     era: 'past',
@@ -309,6 +313,7 @@ export const EXHIBITS: Exhibit[] = [
   },
   {
     id: 'jwst-telescope',
+    imagePath: '/images/exhibits/jwst-telescope.webp',
     order: 4,
     yearLabel: '2021–2026',
     era: 'past',
@@ -364,6 +369,7 @@ export const EXHIBITS: Exhibit[] = [
   },
   {
     id: 'artha-france-lepine',
+    imagePath: '/images/exhibits/artha-france-lepine.webp',
     order: 5,
     yearLabel: '2024',
     era: 'past',
@@ -418,6 +424,7 @@ export const EXHIBITS: Exhibit[] = [
   },
   {
     id: 'ocean-cleanup-turbino',
+    imagePath: '/images/exhibits/ocean-cleanup-turbino.webp',
     order: 6,
     yearLabel: '2013–2026',
     era: 'past',
@@ -477,6 +484,7 @@ export const EXHIBITS: Exhibit[] = [
   /* ===================== 6 FUTURE EXHIBITS (2026–2046 — FADING MEMORIES) ===================== */
   {
     id: 'mrna-cancer-vaccines',
+    imagePath: '/images/exhibits/mrna-cancer-vaccines.webp',
     order: 7,
     yearLabel: '2028–2034',
     era: 'future',
@@ -529,6 +537,7 @@ export const EXHIBITS: Exhibit[] = [
   },
   {
     id: 'mof-water-harvesters',
+    imagePath: '/images/exhibits/mof-water-harvesters.webp',
     order: 8,
     yearLabel: '2030–2038',
     era: 'future',
@@ -581,6 +590,7 @@ export const EXHIBITS: Exhibit[] = [
   },
   {
     id: 'neuromorphic-frugal-ai',
+    imagePath: '/images/exhibits/neuromorphic-frugal-ai.webp',
     order: 9,
     yearLabel: '2032–2042',
     era: 'future',
@@ -637,6 +647,7 @@ export const EXHIBITS: Exhibit[] = [
   },
   {
     id: 'esa-lisa',
+    imagePath: '/images/exhibits/esa-lisa.webp',
     order: 10,
     yearLabel: '2035–2044',
     era: 'future',
@@ -689,6 +700,7 @@ export const EXHIBITS: Exhibit[] = [
   },
   {
     id: 'iter-fusion',
+    imagePath: '/images/exhibits/iter-fusion.webp',
     order: 11,
     yearLabel: '2034–2045',
     era: 'future',
@@ -745,6 +757,7 @@ export const EXHIBITS: Exhibit[] = [
   },
   {
     id: 'carbfix-dac-basalt',
+    imagePath: '/images/exhibits/carbfix-dac-basalt.webp',
     order: 12,
     yearLabel: '2035–2046',
     era: 'future',

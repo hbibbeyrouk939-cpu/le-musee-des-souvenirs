@@ -19,3 +19,5 @@ This project is released under an open-source **MIT License** for **La Nuit de l
 | **PBR Stone & Marble Textures** | Poly Haven / ambientCG (`docs.ambientcg.com/license`) | **CC0 1.0 Universal** (with procedural Canvas 2D fallback). |
 | **Spatial Audio & Chimes** | Built-in Web Audio API + `THREE.PositionalAudio` | **MIT** (100% procedurally synthesized in-browser). |
 | **GLSL `uDissolve` & Spacetime Shaders** | Original GLSL + Ashima Arts Simplex 3D Noise | **MIT**. |
+
+| **12 Photorealistic Exhibition Artworks (`public/images/exhibits/*.webp`)** | Original AI-generated bespoke museum prints (1024×576 WebP) | **MIT / Original Creation** (zero third-party copyright). |

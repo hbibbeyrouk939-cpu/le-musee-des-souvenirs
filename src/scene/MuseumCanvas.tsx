@@ -9,6 +9,7 @@ import { ChronoscopeHub } from './architecture/ChronoscopeHub';
 import { OpenRotunda } from './architecture/OpenRotunda';
 import { CameraRig } from './CameraRig';
 import { HeroSculptures } from './exhibits/HeroSculptures';
+import { GalleryMonoliths } from './exhibits/GalleryMonoliths';
 import { RemainingSculptures } from './exhibits/RemainingSculptures';
 import { GuidedTourCurve } from './GuidedTourCurve';
 import { PerformanceGuard } from './PerformanceGuard';
@@ -151,6 +152,7 @@ export default function MuseumCanvas() {
         <ChronoscopeHub />
         <HeroSculptures />
         <RemainingSculptures />
+        <GalleryMonoliths />
         <GuidedTourCurve />
         <SpatialAudioRig />
         <CameraRig />

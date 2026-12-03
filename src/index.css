@@ -689,3 +689,118 @@ body,
   font-family: var(--font-sans);
   font-size: 0.88rem;
 }
+
+
+/* v2 Photorealistic Gallery Cards, Drawer Media & Mobile 2D Lock */
+.mobile-2d-banner {
+  margin-bottom: 1rem;
+  padding: 0.65rem 1rem;
+  border-radius: 0.75rem;
+  background: rgba(103, 232, 237, 0.1);
+  border: 1px solid rgba(103, 232, 237, 0.35);
+  color: var(--accent-cyan);
+  font-size: 0.82rem;
+  text-align: center;
+}
+
+.exhibit-card-rich {
+  padding: 0;
+  overflow: hidden;
+}
+
+.card-media-box {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  cursor: pointer;
+  background: #060910;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.card-media-img,
+.drawer-media-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1), filter 0.6s ease;
+}
+
+.exhibit-card-rich:hover .card-media-img {
+  transform: scale(1.04);
+}
+
+.is-fading-visual {
+  filter: saturate(0.28) brightness(0.76) contrast(1.08) blur(1.2px);
+}
+
+.card-media-overlay {
+  position: absolute;
+  inset-inline-start: 0.65rem;
+  bottom: 0.6rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.card-rich-body {
+  padding: 1rem 1.15rem 1.2rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  flex: 1;
+}
+
+/* Photorealistic ExhibitDrawer & 2D Modal Header */
+.hud-exhibit-card {
+  padding: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.drawer-media-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #05080f;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.drawer-close-floating {
+  position: absolute;
+  top: 0.65rem;
+  inset-inline-end: 0.65rem;
+  min-height: 36px;
+  padding: 0.35rem 0.7rem;
+  background: rgba(8, 11, 18, 0.82);
+  border-color: rgba(255, 255, 255, 0.22);
+}
+
+.drawer-media-badges {
+  position: absolute;
+  inset-inline-start: 0.7rem;
+  bottom: 0.65rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.drawer-body-inner {
+  padding: 1rem 1.2rem 1.25rem;
+  overflow-y: auto;
+}
+
+.dialog-card-rich {
+  padding: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.dialog-rich-content {
+  padding: 1.25rem 1.5rem 1.5rem;
+  overflow-y: auto;
+}

@@ -8,9 +8,10 @@ const COPY = {
     lead: "Revenu de 2046 alors que vos souvenirs du futur commencent déjà à s'effacer, explorez 12 réussites documentées de l'Humanité réparties dans 4 ailes thématiques et stabilisez les 6 mémoires de 2046.",
     tourBtn: 'Visite Guidée Express (60s)',
     freeBtn: 'Exploration Libre (3D)',
-    ecoBtn: 'Mode Sobre 2D / Accessibilité (< 100 KB)',
+    ecoBtn: 'Mode Sobre 2D / Accessibilité',
+    mobileEnterBtn: 'Entrer dans la Galerie 2D HD',
+    mobileNote: 'Sur mobile, le musée s’ouvre directement en Galerie 2D Haute Définition pour une fluidité optimale. La Rotonde 3D WebGL est réservée aux ordinateurs.',
     langBtn: 'العربية',
-    audioLabel: 'Activer le son spatial',
   },
   ar: {
     eyebrow: 'ليلة المعلوماتية 2026 — النسخة العشرون (2006–2046)',
@@ -18,14 +19,15 @@ const COPY = {
     lead: 'بعد عودتك من عام 2046 وقبل أن تتلاشى ذكريات المستقبل، استكشف 12 إنجازاً موثقاً للبشرية موزعة على 4 أجنحة موضوعاتية وثبّت ذكريات 2046 الست.',
     tourBtn: 'جولة سينمائية سريعة (60 ثانية)',
     freeBtn: 'استكشاف حر (3D)',
-    ecoBtn: 'الوضع الاقتصادي 2D / سهولة الوصول',
+    ecoBtn: 'المعرض البصري 2D / الوصول',
+    mobileEnterBtn: 'ادخل المعرض البصري 2D HD',
+    mobileNote: 'على الهاتف، يفتح المتحف مباشرة في نسخة 2D فائقة الدقة لضمان السلاسة، بينما تتوفر تجربة القبة 3D على الحاسوب.',
     langBtn: 'Français',
-    audioLabel: 'تفعيل الصوت المكاني',
   },
 } as const;
 
 export function EntryOverlay() {
-  const { entered, lang, toggleLang, enterMuseum } = useMuseumStore();
+  const { entered, isMobileDevice, lang, toggleLang, enterMuseum } = useMuseumStore();
   const dialogRef = useRef<HTMLDivElement>(null);
   const firstBtnRef = useRef<HTMLButtonElement>(null);
 
@@ -78,38 +80,61 @@ export function EntryOverlay() {
 
         <p className="entry-lead">{t.lead}</p>
 
-        <div className="entry-actions">
-          <button
-            ref={firstBtnRef}
-            type="button"
-            className="btn btn-primary"
-            onClick={() => enterMuseum({ startTour: true, enableAudio: true })}
-          >
-            {t.tourBtn}
-          </button>
+        {isMobileDevice ? (
+          <>
+            <div className="entry-actions">
+              <button
+                ref={firstBtnRef}
+                type="button"
+                className="btn btn-primary"
+                onClick={() => enterMuseum({ force2D: true, enableAudio: true })}
+              >
+                {t.mobileEnterBtn}
+              </button>
+              <button type="button" className="btn" onClick={toggleLang}>
+                {t.langBtn}
+              </button>
+            </div>
+            <p style={{ fontSize: '0.82rem', color: 'var(--text-muted)', margin: '0 auto', maxWidth: '48ch' }}>
+              {t.mobileNote}
+            </p>
+          </>
+        ) : (
+          <>
+            <div className="entry-actions">
+              <button
+                ref={firstBtnRef}
+                type="button"
+                className="btn btn-primary"
+                onClick={() => enterMuseum({ startTour: true, enableAudio: true })}
+              >
+                {t.tourBtn}
+              </button>
 
-          <button
-            type="button"
-            className="btn"
-            onClick={() => enterMuseum({ startTour: false, enableAudio: true })}
-          >
-            {t.freeBtn}
-          </button>
-        </div>
+              <button
+                type="button"
+                className="btn"
+                onClick={() => enterMuseum({ startTour: false, enableAudio: true })}
+              >
+                {t.freeBtn}
+              </button>
+            </div>
 
-        <div className="entry-footer-row">
-          <button
-            type="button"
-            className="btn btn-eco-active"
-            onClick={() => enterMuseum({ force2D: true, enableAudio: false })}
-          >
-            {t.ecoBtn}
-          </button>
+            <div className="entry-footer-row">
+              <button
+                type="button"
+                className="btn btn-eco-active"
+                onClick={() => enterMuseum({ force2D: true, enableAudio: false })}
+              >
+                {t.ecoBtn}
+              </button>
 
-          <button type="button" className="btn" onClick={toggleLang}>
-            {t.langBtn}
-          </button>
-        </div>
+              <button type="button" className="btn" onClick={toggleLang}>
+                {t.langBtn}
+              </button>
+            </div>
+          </>
+        )}
       </div>
     </div>
   );

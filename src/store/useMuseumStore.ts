@@ -30,6 +30,14 @@ function saveRestoredIds(ids: string[]): void {
   }
 }
 
+function detectMobileDevice(): boolean {
+  try {
+    return window.innerWidth < 960 || window.matchMedia('(pointer: coarse)').matches;
+  } catch {
+    return false;
+  }
+}
+
 function detectReducedMotion(): boolean {
   try {
     return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -40,6 +48,7 @@ function detectReducedMotion(): boolean {
 
 export interface MuseumState {
   mode: MuseumMode;
+  isMobileDevice: boolean;
   lang: MuseumLang;
   entered: boolean;
   activeExhibitId: string | null;
@@ -58,6 +67,7 @@ export interface MuseumState {
   liveAnnouncement: string;
 
   setMode: (mode: MuseumMode) => void;
+  setIsMobileDevice: (isMobile: boolean) => void;
   toggleMode: () => void;
   setLang: (lang: MuseumLang) => void;
   toggleLang: () => void;
@@ -81,7 +91,8 @@ export interface MuseumState {
 }
 
 export const useMuseumStore = create<MuseumState>((set, get) => ({
-  mode: '3d',
+  isMobileDevice: typeof window !== 'undefined' ? detectMobileDevice() : false,
+  mode: typeof window !== 'undefined' && detectMobileDevice() ? '2d' : '3d',
   lang: 'fr',
   entered: false,
   activeExhibitId: null,
@@ -99,7 +110,15 @@ export const useMuseumStore = create<MuseumState>((set, get) => ({
   qualityTier: 'ultra',
   liveAnnouncement: '',
 
+  setIsMobileDevice: (isMobileDevice) =>
+    set((s) => ({
+      isMobileDevice,
+      mode: isMobileDevice ? '2d' : s.mode,
+      tourActive: isMobileDevice ? false : s.tourActive,
+    })),
+
   setMode: (mode) => {
+    if (mode === '3d' && get().isMobileDevice) return;
     const lang = get().lang;
     const msg =
       mode === '2d'
@@ -134,11 +153,12 @@ export const useMuseumStore = create<MuseumState>((set, get) => ({
 
   enterMuseum: (options = {}) => {
     const { startTour = false, enableAudio = false, force2D = false } = options;
-    const nextMode: MuseumMode = force2D ? '2d' : get().mode;
+    const locked2D = force2D || get().isMobileDevice;
+    const nextMode: MuseumMode = locked2D ? '2d' : get().mode;
     set({
       entered: true,
       mode: nextMode,
-      tourActive: !force2D && startTour,
+      tourActive: !locked2D && startTour,
       audioEnabled: enableAudio,
       liveAnnouncement:
         get().lang === 'fr'

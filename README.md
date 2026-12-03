@@ -1,7 +1,8 @@
 # Le Musée des Souvenirs Retrouvés (2006–2046) — La Nuit de l'Info 2026
 
-- **Live Production URL (Vercel):** `https://<votre-deploiement>.vercel.app`
-- **Espace Jury & Preuves (`/defis`):** `https://<votre-deploiement>.vercel.app/defis`
+- **Live Production URL (Vercel):** `https://le-musee-des-souvenirs.vercel.app`
+- **Espace Jury & Preuves (`/defis`):** `https://le-musee-des-souvenirs.vercel.app/defis`
+- **Dépôt GitHub :** `https://github.com/hbibbeyrouk939-cpu/le-musee-des-souvenirs`
 - **Registre Légal & Licences (100 % Libre):** [`CREDITS.md`](./CREDITS.md)
 
 ## Vue d'ensemble

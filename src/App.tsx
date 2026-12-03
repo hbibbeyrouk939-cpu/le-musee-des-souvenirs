@@ -12,6 +12,8 @@ const MuseumCanvas = lazy(() => import('./scene/MuseumCanvas'));
 export function App() {
   const {
     mode,
+    isMobileDevice,
+    setIsMobileDevice,
     toggleMode,
     lang,
     toggleLang,
@@ -33,6 +35,16 @@ export function App() {
     document.documentElement.lang = lang;
     document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
   }, [lang]);
+
+  useEffect(() => {
+    const checkMobile = () => {
+      const mobile = window.innerWidth < 960 || window.matchMedia('(pointer: coarse)').matches;
+      setIsMobileDevice(mobile);
+    };
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
+    return () => window.removeEventListener('resize', checkMobile);
+  }, [setIsMobileDevice]);
 
   useEffect(() => {
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -101,20 +113,22 @@ export function App() {
                 : 'الصوت: مغلق (M)'}
           </button>
 
-          <button
-            type="button"
-            className={`btn ${mode === '2d' ? 'btn-eco-active' : ''}`}
-            aria-pressed={mode === '2d'}
-            onClick={toggleMode}
-          >
-            {mode === '2d'
-              ? lang === 'fr'
-                ? 'Passer en 3D'
-                : 'التبديل إلى 3D'
-              : lang === 'fr'
-                ? 'Mode Sobre 2D / Accessibilité'
-                : 'الوضع الاقتصادي 2D'}
-          </button>
+          {!isMobileDevice && (
+            <button
+              type="button"
+              className={`btn ${mode === '2d' ? 'btn-eco-active' : ''}`}
+              aria-pressed={mode === '2d'}
+              onClick={toggleMode}
+            >
+              {mode === '2d'
+                ? lang === 'fr'
+                  ? 'Passer en 3D'
+                  : 'التبديل إلى 3D'
+                : lang === 'fr'
+                  ? 'Galerie 2D HD / Accessibilité'
+                  : 'المعرض البصري 2D'}
+            </button>
+          )}
 
           <button type="button" className="btn" onClick={() => setJuryOpen(true)}>
             {lang === 'fr' ? 'Espace Jury /défis' : 'ركن التحكيم /défis'}
@@ -129,7 +143,7 @@ export function App() {
       <EntryOverlay />
 
       {entered &&
-        (mode === '2d' ? (
+        (mode === '2d' || isMobileDevice ? (
           <AccessibleMuseum2D />
         ) : (
           <Suspense

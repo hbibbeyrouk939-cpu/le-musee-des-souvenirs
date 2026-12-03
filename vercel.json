@@ -1,7 +1,7 @@
 {
   "headers": [
     {
-      "source": "/(models|textures|hdri|draco|basis)/(.*)",
+      "source": "/(models|textures|hdri|draco|basis|images)/(.*)",
       "headers": [
         {
           "key": "Cache-Control",

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef } from 'react';
+import { spatialAudio } from '../audio/SpatialAudioEngine';
 import {
   EXHIBITS,
   Exhibit,
@@ -10,15 +11,16 @@ import { useMuseumStore } from '../store/useMuseumStore';
 
 const COPY = {
   fr: {
-    heading: 'Mode Sobre 2D & Accessibilité (RGAA 4.1.2)',
-    sub: 'Parcourez l’intégralité des 12 réussites (2006–2046) sans WebGL (< 100 KB, EcoIndex A/B, navigation 100 % clavier).',
+    heading: 'Galerie Éditoriale 2D HD & Accessibilité',
+    mobileBadge: 'Édition Mobile 2D Optimisée · L’expérience 3D WebGL est réservée aux ordinateurs',
+    sub: 'Parcourez les 12 réussites documentées (2006–2046) en haute définition visuelle sans charge WebGL, avec navigation 100 % clavier (RGAA 4.1.2 / EcoIndex).',
     memoryProgress: 'Mémoire 2046 restaurée',
     allEras: 'Toutes les époques (12)',
     pastEra: 'Passé documenté 2006–2026 (6)',
     futureEra: 'Souvenirs 2026–2046 (6)',
     allWings: 'Toutes les ailes',
     pioneers: 'Parcours Pionnières',
-    inspect: 'Lire la fiche complète',
+    inspect: 'Explorer la fiche',
     stabilize: 'Stabiliser ce souvenir',
     stabilized: 'Mémoire fixée ✓',
     fadingBadge: 'Effacement (2046)',
@@ -27,21 +29,23 @@ const COPY = {
     factsHeading: '3 Faits & Chiffres Vérifiés',
     nuanceHeading: 'Rigueur scientifique & limites',
     licenseHeading: 'Licence & Traçabilité',
+    listen: 'Écouter la fiche (Web Speech)',
     close: 'Fermer',
-    ecoFooter: 'Déclaration RGESN 2024 : contexte WebGL démonté (0 KB 3D), DOM < 600 nœuds, contraste ≥ 4,5:1.',
+    ecoFooter: 'Déclaration RGESN 2024 : contexte WebGL démonté (0 KB 3D), images WebP optimisées, contraste ≥ 4,5:1.',
     resetMemories: 'Réinitialiser les souvenirs',
     empty: 'Aucune réalisation ne correspond à ce filtre.',
   },
   ar: {
-    heading: 'الوضع الاقتصادي 2D وسهولة الوصول (RGAA 4.1.2)',
-    sub: 'استعرض جميع الإنجازات الـ 12 (2006–2046) دون WebGL (وزن أقل من 100 KB، EcoIndex A/B، وتحكم كامل بلوحة المفاتيح).',
+    heading: 'المعرض البصري 2D فائق الدقة وسهولة الوصول',
+    mobileBadge: 'نسخة الهاتف المخصصة 2D · تجربة 3D الكاملة مخصصة للحاسوب لأفضل أداء',
+    sub: 'استكشف الإنجازات الـ 12 الموثّقة (2006–2046) بصور متحفية شبه واقعية دون استهلاك WebGL، مع توافق تام مع لوحة المفاتيح وRGAA 4.1.2.',
     memoryProgress: 'ذكريات 2046 المستعادة',
     allEras: 'جميع الحقب (12)',
     pastEra: 'الماضي الموثّق 2006–2026 (6)',
     futureEra: 'ذكريات 2026–2046 (6)',
     allWings: 'جميع الأجنحة',
     pioneers: 'مسار الرائدات',
-    inspect: 'عرض البطاقة الكاملة',
+    inspect: 'عرض التفاصيل',
     stabilize: 'تثبيت هذه الذكرى',
     stabilized: 'ذكرى مثبّتة ✓',
     fadingBadge: 'ذاكرة متلاشية (2046)',
@@ -50,8 +54,9 @@ const COPY = {
     factsHeading: '3 حقائق وأرقام موثّقة',
     nuanceHeading: 'الضبط العلمي والحدود الواقعية',
     licenseHeading: 'الترخيص والإسناد القانوني',
+    listen: 'استمع للبطاقة (قراءة صوتية)',
     close: 'إغلاق',
-    ecoFooter: 'إقرار RGESN 2024: سياق WebGL متوقف كلياً (0 KB 3D)، أقل من 600 عقدة DOM، وتباين ≥ 4.5:1.',
+    ecoFooter: 'إقرار RGESN 2024: سياق WebGL متوقف كلياً (0 KB 3D)، صور WebP مضغوطة، وتباين ≥ 4.5:1.',
     resetMemories: 'إعادة ضبط الذكريات',
     empty: 'لا توجد معروضات مطابقة لهذا الفلتر.',
   },
@@ -60,6 +65,7 @@ const COPY = {
 export function AccessibleMuseum2D() {
   const {
     lang,
+    isMobileDevice,
     activeWing,
     setActiveWing,
     eraFilter,
@@ -124,6 +130,12 @@ export function AccessibleMuseum2D() {
 
   return (
     <main id="main-content" className="museum-2d" tabIndex={-1}>
+      {isMobileDevice && (
+        <div className="mobile-2d-banner" role="note">
+          <span>{t.mobileBadge}</span>
+        </div>
+      )}
+
       <section className="museum-2d-hero" aria-labelledby="museum-2d-title">
         <div>
           <h1 id="museum-2d-title">{t.heading}</h1>
@@ -207,9 +219,9 @@ export function AccessibleMuseum2D() {
         ))}
       </section>
 
-      {/* Exhibits Grid */}
+      {/* Photorealistic 2D Editorial Exhibits Grid */}
       {filteredExhibits.length === 0 ? (
-        <p>{lang === 'fr' ? 'Aucun résultat pour ce filtre.' : t.empty}</p>
+        <p>{t.empty}</p>
       ) : (
         <section className="exhibits-grid" aria-label="Liste des réalisations">
           {filteredExhibits.map((ex) => {
@@ -220,51 +232,70 @@ export function AccessibleMuseum2D() {
             return (
               <article
                 key={ex.id}
-                className={`exhibit-card ${isFuture ? 'is-future' : ''} ${
+                className={`exhibit-card exhibit-card-rich ${isFuture ? 'is-future' : ''} ${
                   isRestored ? 'is-restored' : ''
                 }`}
               >
-                <div>
-                  <div className="card-badges">
+                <div
+                  className="card-media-box"
+                  onClick={() => setActiveExhibit(ex.id)}
+                  role="presentation"
+                >
+                  <img
+                    src={ex.imagePath}
+                    alt={ex.title[lang]}
+                    loading="lazy"
+                    className={`card-media-img ${isFuture && !isRestored ? 'is-fading-visual' : ''}`}
+                  />
+                  <div className="card-media-overlay">
                     <span className={`badge-pill ${isFuture ? 'badge-future' : 'badge-past'}`}>
                       {ex.yearLabel}
                     </span>
-                    <span className="badge-pill">{wingMeta?.shortName[lang]}</span>
                     {isFuture && (
                       <span className="badge-pill badge-future">
                         {isRestored ? t.fixedBadge : t.fadingBadge}
                       </span>
                     )}
                   </div>
-
-                  <h2 style={{ marginTop: '0.65rem' }}>{ex.title[lang]}</h2>
-                  <p className="exhibit-metric" style={{ marginTop: '0.45rem' }}>
-                    {ex.keyMetric[lang]}
-                  </p>
-                  <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', margin: '0.5rem 0 0' }}>
-                    {ex.subtitle[lang]}
-                  </p>
                 </div>
 
-                <div className="card-actions">
-                  <button
-                    type="button"
-                    className="btn"
-                    onClick={() => setActiveExhibit(ex.id)}
-                  >
-                    {t.inspect}
-                  </button>
+                <div className="card-rich-body">
+                  <div>
+                    <span className="badge-pill" style={{ fontSize: '0.72rem' }}>
+                      {wingMeta?.shortName[lang]}
+                    </span>
+                    <h2 style={{ marginTop: '0.55rem' }}>{ex.title[lang]}</h2>
+                    <p className="exhibit-metric" style={{ marginTop: '0.4rem' }}>
+                      {ex.keyMetric[lang]}
+                    </p>
+                    <p style={{ color: 'var(--text-secondary)', fontSize: '0.88rem', margin: '0.45rem 0 0' }}>
+                      {ex.subtitle[lang]}
+                    </p>
+                  </div>
 
-                  {isFuture && (
+                  <div className="card-actions" style={{ marginTop: '0.85rem' }}>
                     <button
                       type="button"
-                      className={`btn ${isRestored ? 'btn-eco-active' : 'btn-primary'}`}
-                      onClick={() => restoreMemory(ex.id)}
-                      disabled={isRestored}
+                      className="btn"
+                      onClick={() => setActiveExhibit(ex.id)}
                     >
-                      {isRestored ? t.stabilized : t.stabilize}
+                      {t.inspect}
                     </button>
-                  )}
+
+                    {isFuture && (
+                      <button
+                        type="button"
+                        className={`btn ${isRestored ? 'btn-eco-active' : 'btn-primary'}`}
+                        onClick={() => {
+                          restoreMemory(ex.id);
+                          spatialAudio.playRestoreChime();
+                        }}
+                        disabled={isRestored}
+                      >
+                        {isRestored ? t.stabilized : t.stabilize}
+                      </button>
+                    )}
+                  </div>
                 </div>
               </article>
             );
@@ -282,7 +313,7 @@ export function AccessibleMuseum2D() {
         )}
       </footer>
 
-      {/* Accessible Exhibit Detail Modal with Focus Trap */}
+      {/* Accessible Photorealistic Detail Modal with Focus Trap */}
       {activeExhibit && (
         <div
           className="dialog-backdrop"
@@ -293,78 +324,108 @@ export function AccessibleMuseum2D() {
             if (e.target === e.currentTarget) setActiveExhibit(null);
           }}
         >
-          <div className="dialog-card" ref={dialogRef}>
-            <div className="dialog-header">
-              <div>
-                <div className="card-badges">
-                  <span
-                    className={`badge-pill ${
-                      activeExhibit.era === 'future' ? 'badge-future' : 'badge-past'
-                    }`}
-                  >
-                    {activeExhibit.yearLabel}
-                  </span>
-                  <span className="badge-pill">
-                    {activeExhibit.era === 'future'
-                      ? restoredIds.includes(activeExhibit.id)
-                        ? t.fixedBadge
-                        : t.fadingBadge
-                      : t.pastBadge}
-                  </span>
-                </div>
-                <h2 id="exhibit-dialog-title">{activeExhibit.title[lang]}</h2>
-              </div>
-
+          <div className="dialog-card dialog-card-rich" ref={dialogRef}>
+            <div className="drawer-media-wrap">
+              <img
+                src={activeExhibit.imagePath}
+                alt={activeExhibit.title[lang]}
+                className={`drawer-media-img ${
+                  activeExhibit.era === 'future' && !restoredIds.includes(activeExhibit.id)
+                    ? 'is-fading-visual'
+                    : ''
+                }`}
+              />
               <button
                 ref={closeBtnRef}
                 type="button"
-                className="btn"
+                className="btn drawer-close-floating"
                 onClick={() => setActiveExhibit(null)}
                 aria-label={t.close}
               >
                 ✕
               </button>
+              <div className="drawer-media-badges">
+                <span
+                  className={`badge-pill ${
+                    activeExhibit.era === 'future' ? 'badge-future' : 'badge-past'
+                  }`}
+                >
+                  {activeExhibit.yearLabel}
+                </span>
+                <span className="badge-pill">
+                  {activeExhibit.era === 'future'
+                    ? restoredIds.includes(activeExhibit.id)
+                      ? t.fixedBadge
+                      : t.fadingBadge
+                    : t.pastBadge}
+                </span>
+              </div>
             </div>
 
-            <p style={{ marginTop: '1rem', color: 'var(--text-ivory)' }}>
-              {activeExhibit.summary[lang]}
-            </p>
+            <div className="dialog-rich-content">
+              <h2 id="exhibit-dialog-title" style={{ fontFamily: 'var(--font-display)', fontSize: '1.75rem', margin: '0 0 0.4rem' }}>
+                {activeExhibit.title[lang]}
+              </h2>
+              <p className="exhibit-metric" style={{ marginBottom: '0.75rem' }}>
+                {activeExhibit.keyMetric[lang]}
+              </p>
 
-            <h3 style={{ fontSize: '0.95rem', color: 'var(--accent-brass)', margin: '1rem 0 0.4rem' }}>
-              {t.factsHeading}
-            </h3>
-            <ul className="facts-list">
-              {activeExhibit.facts.map((fact, idx) => (
-                <li key={idx}>{fact[lang]}</li>
-              ))}
-            </ul>
+              <p style={{ color: 'var(--text-ivory)', margin: '0 0 1rem' }}>
+                {activeExhibit.summary[lang]}
+              </p>
 
-            {activeExhibit.scientificNuance && (
-              <div className="nuance-box">
-                <strong>{t.nuanceHeading} : </strong>
-                {activeExhibit.scientificNuance[lang]}
-              </div>
-            )}
+              <h3 style={{ fontSize: '0.92rem', color: 'var(--accent-brass)', margin: '0.85rem 0 0.4rem' }}>
+                {t.factsHeading}
+              </h3>
+              <ul className="facts-list">
+                {activeExhibit.facts.map((fact, idx) => (
+                  <li key={idx}>{fact[lang]}</li>
+                ))}
+              </ul>
 
-            {activeExhibit.era === 'future' && (
-              <div style={{ marginTop: '1rem' }}>
+              {activeExhibit.scientificNuance && (
+                <div className="nuance-box">
+                  <strong>{t.nuanceHeading} : </strong>
+                  {activeExhibit.scientificNuance[lang]}
+                </div>
+              )}
+
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.6rem', marginTop: '1rem' }}>
+                {activeExhibit.era === 'future' && (
+                  <button
+                    type="button"
+                    className={`btn ${
+                      restoredIds.includes(activeExhibit.id) ? 'btn-eco-active' : 'btn-primary'
+                    }`}
+                    onClick={() => {
+                      restoreMemory(activeExhibit.id);
+                      spatialAudio.playRestoreChime();
+                    }}
+                    disabled={restoredIds.includes(activeExhibit.id)}
+                  >
+                    {restoredIds.includes(activeExhibit.id) ? t.stabilized : t.stabilize}
+                  </button>
+                )}
+
                 <button
                   type="button"
-                  className={`btn ${
-                    restoredIds.includes(activeExhibit.id) ? 'btn-eco-active' : 'btn-primary'
-                  }`}
-                  onClick={() => restoreMemory(activeExhibit.id)}
-                  disabled={restoredIds.includes(activeExhibit.id)}
+                  className="btn"
+                  onClick={() =>
+                    spatialAudio.speakText(
+                      `${activeExhibit.title[lang]}. ${activeExhibit.summary[lang]}`,
+                      lang
+                    )
+                  }
                 >
-                  {restoredIds.includes(activeExhibit.id) ? t.stabilized : t.stabilize}
+                  {t.listen}
                 </button>
               </div>
-            )}
 
-            <p className="license-meta">
-              <strong>{t.licenseHeading} : </strong>
-              {activeExhibit.asset.license.code} — {activeExhibit.asset.license.attribution}
-            </p>
+              <p className="license-meta">
+                <strong>{t.licenseHeading} : </strong>
+                {activeExhibit.asset.license.code} — {activeExhibit.asset.license.attribution}
+              </p>
+            </div>
           </div>
         </div>
       )}
