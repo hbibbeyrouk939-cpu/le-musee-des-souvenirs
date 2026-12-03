@@ -1,5 +1,5 @@
-import { useEffect } from 'react';
-import { WINGS, WingId } from '../data/exhibits';
+import { useEffect, useState } from 'react';
+import { EXHIBITS, WINGS, WingId } from '../data/exhibits';
 import { QualityTier, useMuseumStore } from '../store/useMuseumStore';
 import { ExhibitDrawer } from './ExhibitDrawer';
 import { MiniMapPOI } from './MiniMapPOI';
@@ -14,6 +14,10 @@ const COPY = {
     turnRight: 'Pivoter à droite (22,5°)',
     tourStart: 'Visite 60s',
     tourStop: 'Pause visite',
+    enterFirst: 'Entrer',
+    details: 'Détails',
+    roomsLabel: 'Ailes & Visite',
+    menuAria: 'Ailes et options',
   },
   ar: {
     rotunda: 'القبة 2026',
@@ -24,16 +28,23 @@ const COPY = {
     turnRight: 'دوران يمين (22.5°)',
     tourStart: 'جولة 60ث',
     tourStop: 'إيقاف الجولة',
+    enterFirst: 'ابدأ الجولة',
+    details: 'التفاصيل',
+    roomsLabel: 'الأجنحة والجولة',
+    menuAria: 'الأجنحة والخيارات',
   },
 } as const;
 
 export function NavigationHUD() {
   const {
     lang,
+    isMobileDevice,
     activeWing,
     setActiveWing,
     activeExhibitId,
+    focusedExhibitId,
     setActiveExhibit,
+    requestFocusExhibit,
     stepExhibit,
     triggerStep,
     tourActive,
@@ -42,7 +53,14 @@ export function NavigationHUD() {
     setQualityTier,
   } = useMuseumStore();
 
+  const [mobMenuOpen, setMobMenuOpen] = useState(false);
   const t = COPY[lang];
+
+  const currentExhibitId = activeExhibitId ?? focusedExhibitId;
+  const currentIndex = currentExhibitId
+    ? EXHIBITS.findIndex((e) => e.id === currentExhibitId)
+    : -1;
+  const currentExhibit = currentIndex >= 0 ? EXHIBITS[currentIndex] : null;
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -59,12 +77,149 @@ export function NavigationHUD() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [activeExhibitId, setActiveExhibit, stepExhibit]);
 
+  const handleMobileCenterAction = () => {
+    setMobMenuOpen(false);
+    if (!currentExhibit) {
+      requestFocusExhibit(EXHIBITS[0].id, false);
+    } else {
+      setActiveExhibit(currentExhibit.id);
+    }
+  };
+
+  if (isMobileDevice) {
+    const wingObj = WINGS.find((w) => w.id === activeWing);
+    const stationCode = currentExhibit
+      ? `${String(currentIndex + 1).padStart(2, '0')}/${EXHIBITS.length}`
+      : `01/${EXHIBITS.length}`;
+
+    return (
+      <>
+        <ExhibitDrawer />
+
+        {/* Compact floating exhibit title pill on mobile */}
+        {!activeExhibitId && (
+          <div className="mob-stage-banner" aria-live="polite">
+            <span className="mob-stage-eyebrow">
+              {currentExhibit
+                ? `${stationCode} · ${currentExhibit.yearLabel}`
+                : wingObj
+                  ? wingObj.shortName[lang]
+                  : t.rotunda}
+            </span>
+            <strong className="mob-stage-title">
+              {currentExhibit
+                ? currentExhibit.title[lang]
+                : lang === 'fr'
+                  ? 'La Coupole des Souvenirs'
+                  : 'قبة الذاكرة المستعادة'}
+            </strong>
+          </div>
+        )}
+
+        {/* Simple single-row mobile navigation bar (matching the clean dock pattern) */}
+        {!activeExhibitId && (
+          <nav
+            className={`mob-nav-dock ${mobMenuOpen ? 'is-open' : ''}`}
+            aria-label={lang === 'fr' ? 'Navigation mobile 3D' : 'التنقل السريع 3D'}
+          >
+            {mobMenuOpen && (
+              <div className="mob-nav-drawer">
+                <p className="mob-drawer-label">{t.roomsLabel}</p>
+                <div className="mob-drawer-grid">
+                  <button
+                    type="button"
+                    className={`hud-chip ${activeWing === 'rotunda' && !currentExhibit ? 'is-active' : ''}`}
+                    onClick={() => {
+                      setActiveWing('rotunda');
+                      setMobMenuOpen(false);
+                    }}
+                  >
+                    {t.rotunda}
+                  </button>
+                  {WINGS.map((w) => (
+                    <button
+                      key={w.id}
+                      type="button"
+                      className={`hud-chip ${activeWing === w.id ? 'is-active' : ''}`}
+                      onClick={() => {
+                        setActiveWing(w.id as WingId);
+                        setMobMenuOpen(false);
+                      }}
+                    >
+                      {w.shortName[lang]}
+                    </button>
+                  ))}
+                  <button
+                    type="button"
+                    className={`hud-chip ${tourActive ? 'is-active' : ''}`}
+                    onClick={() => {
+                      setTourActive(!tourActive);
+                      setMobMenuOpen(false);
+                    }}
+                  >
+                    {tourActive ? t.tourStop : t.tourStart}
+                  </button>
+                </div>
+              </div>
+            )}
+
+            <div className="mob-nav-row">
+              <button
+                type="button"
+                className="mob-nav-round"
+                onClick={() => {
+                  setMobMenuOpen(false);
+                  stepExhibit(-1, false);
+                }}
+                aria-label={t.prev}
+              >
+                {lang === 'ar' ? '→' : '←'}
+              </button>
+
+              <button
+                type="button"
+                className="mob-nav-primary"
+                onClick={handleMobileCenterAction}
+              >
+                {currentExhibit
+                  ? `${stationCode} · ${t.details}`
+                  : `${t.enterFirst} · ${stationCode}`}
+              </button>
+
+              <button
+                type="button"
+                className="mob-nav-round"
+                onClick={() => {
+                  setMobMenuOpen(false);
+                  stepExhibit(1, false);
+                }}
+                aria-label={t.next}
+              >
+                {lang === 'ar' ? '←' : '→'}
+              </button>
+
+              <button
+                type="button"
+                className={`mob-nav-round ${mobMenuOpen ? 'is-active' : ''}`}
+                aria-expanded={mobMenuOpen}
+                aria-label={t.menuAria}
+                onClick={() => setMobMenuOpen((v) => !v)}
+              >
+                {mobMenuOpen ? '✕' : '☰'}
+              </button>
+            </div>
+          </nav>
+        )}
+      </>
+    );
+  }
+
   return (
     <>
       <MiniMapPOI />
       <ExhibitDrawer />
 
-      {/* Bottom Responsive Navigation HUD (Room Picker + Prev/Next + WCAG 2.2 SC 2.5.7 Step Buttons) */}
+      {/* Desktop Bottom Responsive Navigation HUD */}
       <nav
         className="hud-bottom-bar"
         aria-label={lang === 'fr' ? 'Navigation du musée 3D' : 'التنقل داخل المتحف 3D'}

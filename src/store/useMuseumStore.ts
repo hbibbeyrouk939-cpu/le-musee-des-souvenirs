@@ -52,7 +52,9 @@ export interface MuseumState {
   lang: MuseumLang;
   entered: boolean;
   activeExhibitId: string | null;
+  focusedExhibitId: string | null;
   pendingFocusExhibitId: string | null;
+  pendingFocusOpenDrawer: boolean;
   activeWing: WingId | 'rotunda';
   wingFocusSeq: number;
   pendingTeleport: { target: [number, number, number]; seq: number } | null;
@@ -73,9 +75,9 @@ export interface MuseumState {
   toggleLang: () => void;
   enterMuseum: (options?: { startTour?: boolean; enableAudio?: boolean; force2D?: boolean }) => void;
   setActiveExhibit: (id: string | null) => void;
-  requestFocusExhibit: (id: string) => void;
+  requestFocusExhibit: (id: string, openDrawer?: boolean) => void;
   clearPendingFocusExhibit: () => void;
-  stepExhibit: (delta: 1 | -1) => void;
+  stepExhibit: (delta: 1 | -1, openDrawer?: boolean) => void;
   setActiveWing: (wing: WingId | 'rotunda') => void;
   requestTeleport: (target: [number, number, number]) => void;
   triggerStep: (direction: StepDirection) => void;
@@ -90,13 +92,17 @@ export interface MuseumState {
   announce: (msg: string) => void;
 }
 
+const INITIAL_MOBILE = typeof window !== 'undefined' ? detectMobileDevice() : false;
+
 export const useMuseumStore = create<MuseumState>((set, get) => ({
-  isMobileDevice: typeof window !== 'undefined' ? detectMobileDevice() : false,
-  mode: typeof window !== 'undefined' && detectMobileDevice() ? '2d' : '3d',
+  isMobileDevice: INITIAL_MOBILE,
+  mode: '3d',
   lang: 'fr',
   entered: false,
   activeExhibitId: null,
+  focusedExhibitId: null,
   pendingFocusExhibitId: null,
+  pendingFocusOpenDrawer: true,
   activeWing: 'rotunda',
   wingFocusSeq: 0,
   pendingTeleport: null,
@@ -107,26 +113,25 @@ export const useMuseumStore = create<MuseumState>((set, get) => ({
   tourActive: false,
   audioEnabled: false,
   reducedMotion: typeof window !== 'undefined' ? detectReducedMotion() : false,
-  qualityTier: 'ultra',
+  qualityTier: INITIAL_MOBILE ? 'balanced' : 'ultra',
   liveAnnouncement: '',
 
   setIsMobileDevice: (isMobileDevice) =>
     set((s) => ({
       isMobileDevice,
-      mode: isMobileDevice ? '2d' : s.mode,
+      qualityTier: isMobileDevice && s.qualityTier === 'ultra' ? 'balanced' : s.qualityTier,
     })),
 
   setMode: (mode) => {
-    if (mode === '3d' && get().isMobileDevice) return;
     const lang = get().lang;
     const msg =
       mode === '2d'
         ? lang === 'fr'
-          ? 'Mode Rotonde 2D Fluide activé. WebGL arrêté.'
-          : 'تم تفعيل وضع القبة ثنائية الأبعاد السلس وإيقاف WebGL.'
+          ? 'Mode Archive 2D Accessibilité activé.'
+          : 'تم تفعيل وضع الأرشيف 2D للوصول.'
         : lang === 'fr'
-          ? 'Mode Musée 3D activé.'
-          : 'تم تفعيل وضع المتحف ثلاثي الأبعاد.';
+          ? 'Mode Coupole 3D activé.'
+          : 'تم تفعيل وضع القبة ثلاثية الأبعاد.';
     set({ mode, tourActive: false, liveAnnouncement: msg });
   },
 
@@ -152,11 +157,12 @@ export const useMuseumStore = create<MuseumState>((set, get) => ({
 
   enterMuseum: (options = {}) => {
     const { startTour = false, enableAudio = false, force2D = false } = options;
-    const locked2D = force2D || get().isMobileDevice;
-    const nextMode: MuseumMode = locked2D ? '2d' : get().mode;
+    const isMobile = get().isMobileDevice;
+    const nextMode: MuseumMode = force2D && !isMobile ? '2d' : '3d';
     set({
       entered: true,
       mode: nextMode,
+      qualityTier: isMobile ? 'balanced' : get().qualityTier,
       tourActive: startTour,
       audioEnabled: enableAudio,
       liveAnnouncement:
@@ -166,22 +172,31 @@ export const useMuseumStore = create<MuseumState>((set, get) => ({
     });
   },
 
-  setActiveExhibit: (id) => set({ activeExhibitId: id }),
+  setActiveExhibit: (id) =>
+    set((s) => ({
+      activeExhibitId: id,
+      focusedExhibitId: id ?? s.focusedExhibitId,
+    })),
 
-  requestFocusExhibit: (id) => {
+  requestFocusExhibit: (id, openDrawer = true) => {
     const exhibit = EXHIBITS.find((e) => e.id === id);
     if (!exhibit) return;
-    set({
+    set((s) => ({
+      focusedExhibitId: id,
       pendingFocusExhibitId: id,
+      pendingFocusOpenDrawer: openDrawer,
+      activeExhibitId: openDrawer ? s.activeExhibitId : null,
       activeWing: exhibit.wing,
       tourActive: false,
-    });
+    }));
   },
 
   clearPendingFocusExhibit: () => set({ pendingFocusExhibitId: null }),
 
-  stepExhibit: (delta) => {
-    const currentId = get().activeExhibitId ?? get().pendingFocusExhibitId;
+  stepExhibit: (delta, openDrawer) => {
+    const state = get();
+    const shouldOpen = openDrawer ?? !state.isMobileDevice;
+    const currentId = state.activeExhibitId ?? state.focusedExhibitId ?? state.pendingFocusExhibitId;
     const currentIndex = currentId ? EXHIBITS.findIndex((e) => e.id === currentId) : -1;
     const nextIndex =
       currentIndex === -1
@@ -189,13 +204,14 @@ export const useMuseumStore = create<MuseumState>((set, get) => ({
           ? 0
           : EXHIBITS.length - 1
         : (currentIndex + delta + EXHIBITS.length) % EXHIBITS.length;
-    get().requestFocusExhibit(EXHIBITS[nextIndex].id);
+    get().requestFocusExhibit(EXHIBITS[nextIndex].id, shouldOpen);
   },
 
   setActiveWing: (wing) =>
     set((s) => ({
       activeWing: wing,
       activeExhibitId: null,
+      focusedExhibitId: wing === 'rotunda' ? null : s.focusedExhibitId,
       pendingFocusExhibitId: null,
       wingFocusSeq: s.wingFocusSeq + 1,
       tourActive: false,

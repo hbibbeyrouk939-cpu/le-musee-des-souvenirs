@@ -8,7 +8,6 @@ import {
   WingId,
 } from '../data/exhibits';
 import { useMuseumStore } from '../store/useMuseumStore';
-import { InteractiveMuseum2D } from './InteractiveMuseum2D';
 
 const COPY = {
   fr: {
@@ -83,8 +82,6 @@ function AudioWaveBars({ active }: { active: boolean }) {
 }
 
 export function AccessibleMuseum2D() {
-  const [viewMode, setViewMode] = useState<'rotunda' | 'list'>('rotunda');
-
   const {
     lang,
     activeWing,
@@ -134,7 +131,7 @@ export function AccessibleMuseum2D() {
   );
 
   useEffect(() => {
-    if (viewMode !== 'list' || !activeExhibit) return;
+    if (!activeExhibit) return;
     closeBtnRef.current?.focus();
 
     const onKeyDown = (e: KeyboardEvent) => {
@@ -160,12 +157,7 @@ export function AccessibleMuseum2D() {
 
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [viewMode, activeExhibit, setActiveExhibit]);
-
-  // Default 2D experience is the 1-to-1 Spatial Interactive 2D Rotunda (exact mirror of 3D desktop!)
-  if (viewMode === 'rotunda') {
-    return <InteractiveMuseum2D onSwitchToList={() => setViewMode('list')} />;
-  }
+  }, [activeExhibit, setActiveExhibit]);
 
   const stepSpotlight = (delta: number) => {
     if (filteredExhibits.length === 0) return;
@@ -205,12 +197,6 @@ export function AccessibleMuseum2D() {
       style={{ ['--cinema-accent' as string]: ambientColor }}
     >
       <div className="cinema-ambient-backdrop" aria-hidden="true" />
-
-      <div style={{ marginBottom: '1rem' }}>
-        <button type="button" className="btn btn-primary" onClick={() => setViewMode('rotunda')}>
-          {t.backToRotunda}
-        </button>
-      </div>
 
       <section className="museum-2d-hero" aria-labelledby="museum-2d-title">
         <div>

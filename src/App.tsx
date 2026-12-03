@@ -8,6 +8,7 @@ import { TOTAL_FUTURE_MEMORIES } from './data/exhibits';
 import { useMuseumStore } from './store/useMuseumStore';
 
 const MuseumCanvas = lazy(() => import('./scene/MuseumCanvas'));
+const MobileMuseumCanvas = lazy(() => import('./scene/MobileMuseumCanvas'));
 
 export function App() {
   const {
@@ -143,7 +144,7 @@ export function App() {
       <EntryOverlay />
 
       {entered &&
-        (mode === '2d' || isMobileDevice ? (
+        (mode === '2d' && !isMobileDevice ? (
           <AccessibleMuseum2D />
         ) : (
           <Suspense
@@ -153,7 +154,7 @@ export function App() {
               </main>
             }
           >
-            <MuseumCanvas />
+            {isMobileDevice ? <MobileMuseumCanvas /> : <MuseumCanvas />}
           </Suspense>
         ))}
 
