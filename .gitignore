@@ -1,0 +1,43 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Build & Preview Outputs
+dist/
+dist-ssr/
+*.local
+
+# TypeScript & Vite Caches
+*.tsbuildinfo
+.vite/
+
+# Vercel & Environment Secrets
+.vercel/
+.env
+.env.local
+.env.*.local
+
+# Raw Uncompressed 3D Source Assets (keep originals out of Git/Vercel)
+raw-assets/
+*.blend
+*.blend1
+*.fbx
+*.obj
+*.mtl
+*.x3d
+*.stl
+step[1-8].glb
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# Editor & OS Files
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
